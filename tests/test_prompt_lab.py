@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 import subprocess
 import sys
@@ -134,6 +136,27 @@ def test_cli_json(capsys):
     data = json.loads(capsys.readouterr().out)
     assert data["winner"] == "B"
     assert data["mock"] is True
+
+
+def test_cli_csv(capsys):
+    assert main(["--mock", "--csv"]) == 0
+    rows = list(csv.reader(io.StringIO(capsys.readouterr().out)))
+    assert rows[0] == ["case_id", "expected", "a_points", "b_points", "a_output", "b_output"]
+    assert len(rows) == len(default_cases()) + 1
+    report = run_ab(mock=True)
+    for row, a, b in zip(rows[1:], report.arm_a.case_results, report.arm_b.case_results):
+        assert row == [
+            a.case_id, a.expected, str(a.score.points), str(b.score.points), a.output, b.output
+        ]
+
+
+def test_cli_csv_quotes_multiline_output(monkeypatch, capsys):
+    output = 'He said, "ready"\n続き'
+    monkeypatch.setattr(MockModel, "complete", lambda self, system, user: output)
+    assert main(["--mock", "--csv"]) == 0
+    rows = list(csv.DictReader(io.StringIO(capsys.readouterr().out)))
+    assert len(rows) == len(default_cases())
+    assert rows[0]["a_output"] == rows[0]["b_output"] == output
 
 
 def test_cli_subprocess_smoke():

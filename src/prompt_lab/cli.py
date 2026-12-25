@@ -1,8 +1,9 @@
-"""CLI entry — run built-in A/B eval, print table or JSON."""
+"""CLI entry — run built-in A/B eval, print a table, JSON, or CSV."""
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 
@@ -25,12 +26,14 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Call an OpenAI-compatible chat API (needs OPENAI_API_KEY).",
     )
-    p.add_argument(
+    output = p.add_mutually_exclusive_group()
+    output.add_argument(
         "--json",
         action="store_true",
         dest="as_json",
         help="Print machine-readable results",
     )
+    output.add_argument("--csv", action="store_true", help="Print one CSV row per case")
     return p
 
 
@@ -56,6 +59,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.as_json:
         print(json.dumps(report_to_dict(report), indent=2))
+        return 0
+
+    if args.csv:
+        writer = csv.writer(sys.stdout, lineterminator="\n", quoting=csv.QUOTE_ALL)
+        writer.writerow(["case_id", "expected", "a_points", "b_points", "a_output", "b_output"])
+        for a, b in zip(report.arm_a.case_results, report.arm_b.case_results):
+            writer.writerow([a.case_id, a.expected, a.score.points, b.score.points, a.output, b.output])
         return 0
 
     print(format_table(report))

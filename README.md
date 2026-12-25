@@ -38,6 +38,8 @@ TOTAL                            1.0   16.0
 Shop note: specificity wins — name the labels, demand one token.
 ```
 
+To save the full outputs and scores for each case, run `python -m prompt_lab --mock --csv > comparison.csv`. The first row names the columns. Use a CSV reader to preserve quoted text and line breaks.
+
 If totals drift or B no longer wins, the mock, cases, or scorers changed — open an issue before "fixing" the table by eye.
 
 ## Why A/B eval matters
@@ -107,14 +109,13 @@ Tests and `--mock` never need a key.
 | `model.py` | Deterministic `MockModel` + thin `LiveModel` |
 | `scorers.py` | `exact_match` / `contains_keyword` / `length_band` / `rubric_points` |
 | `eval.py` | Run A/B, aggregate, pick winner, format table |
-| `cli.py` | `--mock` / `--live` / `--json` |
+| `cli.py` | `--mock` / `--live` / `--json` / `--csv` |
 
 ## Help / good first issues
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for fork → install → mock → PR. Scoped tickets live in [Issues](https://github.com/primeodin/prompt-lab/issues). Open contribution ideas:
 
 - **#1** — Add a `starts_with_label` scorer + rubric weight  
-- **#2** — `--csv` export of the comparison table  
 - **#3** — Extra case pack (summarize-in-one-sentence) selectable via flag  
 
 Shop note (why B wins the table): [docs/why-specificity.md](docs/why-specificity.md)
